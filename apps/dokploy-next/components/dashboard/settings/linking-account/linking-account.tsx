@@ -88,13 +88,14 @@ export function LinkingAccount() {
 	};
 
 	const handleUnlink = async (providerId: string, accountId?: string) => {
+		if (!accountId) {
+			toast.error("Unable to unlink account: missing account identifier");
+			return;
+		}
 		setUnlinkingProviderId(providerId);
 		try {
 			const { error } = await withSensitiveVerification(() =>
-				authClient.unlinkAccount({
-					providerId,
-					...(accountId && { accountId }),
-				}),
+				authClient.unlinkAccount({ accountId }),
 			);
 			if (error) {
 				toast.error(error.message ?? "Failed to unlink account");

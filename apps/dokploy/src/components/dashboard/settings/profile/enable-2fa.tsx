@@ -179,24 +179,24 @@ export const Enable2FA = () => {
 				throw new Error(error?.message || "Error enabling 2FA");
 			}
 
+			if (enableData.method !== "totp") {
+				throw new Error("No TOTP URI received from server");
+			}
+
 			if (enableData.backupCodes) {
 				setBackupCodes(enableData.backupCodes);
 			}
 
-			if (enableData.totpURI) {
-				const qrCodeUrl = await QRCode.toDataURL(enableData.totpURI);
+			const qrCodeUrl = await QRCode.toDataURL(enableData.totpURI);
 
-				setData({
-					qrCodeUrl,
-					secret: enableData.totpURI.split("secret=")[1]?.split("&")[0] || "",
-					totpURI: enableData.totpURI,
-				});
+			setData({
+				qrCodeUrl,
+				secret: enableData.totpURI.split("secret=")[1]?.split("&")[0] || "",
+				totpURI: enableData.totpURI,
+			});
 
-				setStep("verify");
-				toast.success("Scan the QR code with your authenticator app");
-			} else {
-				throw new Error("No TOTP URI received from server");
-			}
+			setStep("verify");
+			toast.success("Scan the QR code with your authenticator app");
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Error setting up 2FA",
