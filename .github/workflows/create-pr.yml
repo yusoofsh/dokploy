@@ -43,7 +43,10 @@ jobs:
           PR_EXISTS=$(gh pr list --state open --base main --head canary --json number --jq '. | length')
           echo "PR_EXISTS=$PR_EXISTS" >> "$GITHUB_ENV"
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          # Listing PRs on this repository needs no personal token, and a fork does
+          # not inherit the upstream GH_PAT secret: with it unset, `gh` had no token
+          # at all and exited 4 ("set the GH_TOKEN environment variable").
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
 
       - name: Create Pull Request
         if: env.VERSION_CHANGED == 'true' && env.PR_EXISTS == '0'
